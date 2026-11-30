@@ -1,16 +1,18 @@
 import {
   collection,
+  deleteDoc,
   doc,
   getDoc,
   onSnapshot,
   query,
-  where,
   serverTimestamp,
-  writeBatch,
   updateDoc,
-  deleteDoc,
+  where,
+  writeBatch,
 } from "firebase/firestore";
 import { db } from "../firebase.js";
+
+export const STATUSES = ["Received", "Preparing", "Ready", "Collected"];
 
 // One order per vendor in the cart, all in a single batch.
 export async function placeOrders(user, cart, details) {
@@ -39,6 +41,7 @@ export async function placeOrders(user, cart, details) {
       pickupTime: details.pickupTime,
       vendorId,
       vendorName,
+      vendorOwnerUid: lines[0].item.vendorOwnerUid ?? null,
       items: lines.map(({ item, qty, note }) => ({
         itemId: item.id,
         name: item.name,
@@ -61,9 +64,9 @@ export function subscribeToMyOrders(uid, onData, onError) {
   return onSnapshot(
     q,
     (snapshot) => {
-      const orders = snapshot.docs.map((d) => ({
-        id: d.id,
-        ...d.data(),
+      const orders = snapshot.docs.map((document) => ({
+        id: document.id,
+        ...document.data(),
       }));
 
       // Sort newest first here to avoid needing a composite Firestore index.
@@ -78,6 +81,28 @@ export function subscribeToMyOrders(uid, onData, onError) {
     onError,
   );
 }
+
+export function subscribeToVendorOrders(ownerUid, onData, onError) {
+  const q = query(
+    collection(db, "orders"),
+    where("vendorOwnerUid", "==", ownerUid),
+  );
+
+  return onSnapshot(
+    q,
+    (snapshot) =>
+      onData(
+        snapshot.docs.map((document) => ({
+          id: document.id,
+          ...document.data(),
+        })),
+      ),
+    onError,
+  );
+}
+
+export const updateOrderStatus = (orderId, status) =>
+  updateDoc(doc(db, "orders", orderId), { status });
 
 export function changePickupTime(orderId, pickupTime) {
   return updateDoc(doc(db, "orders", orderId), { pickupTime });

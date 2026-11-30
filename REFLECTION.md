@@ -36,3 +36,20 @@ When I tried to change an order’s pickup time, the app showed an error. The ca
 ### Instead of deleting, keep a record: make Cancel set status: 'Cancelled' with updateDoc and hide cancelled orders. Which is better for the shop, delete or soft-cancel?
 
 Soft-cancelling is better for the shop because it keeps a record of the order and its cancellation. Deleting removes that history, which could make it harder to review or resolve order issues.
+
+# week 7 reflection
+### 1. Copy one rule from your firestore.rules and explain it line by line: who is allowed, and which condition stops everyone else.
+allow write: if isAdmin()
+  || (
+    signedIn()
+    && vendorOwner(vendorId) == request.auth.uid
+  );
+This rule controls who can create, edit, or delete a menu item. The first condition allows an admin to make those changes. The second allows a signed-in user when their UID matches the shop’s ownerUid. A student who is neither an admin nor that shop’s owner is denied.
+
+### 2. For users, vendors, menu and orders: who can read and who can write each one, according to your rules?
+
+Anyone can read menu items, but only an admin or the shop owner can write them. An approved vendor can be read by anyone, while admins and the shop’s owner can also read it; users can create their own pending vendor application, and admins can manage vendor documents. Users can read their own profile, while admins can read all profiles; users cannot change their own role. Students can read their own orders, and the relevant vendor owner or an admin can also read them. Students can create their own orders, vendors can move their orders to the next status, and students can change the pickup time or cancel only their own Received order within five minutes.
+
+### 3. Why is hiding the vendor buttons in React not enough to stop a student changing a menu price? What actually stops it?
+
+Hiding a button only changes what the React page displays. A student could still try to send a Firestore request through the browser console or another client. Firestore Security Rules check the request on the database side, including the signed-in user’s UID and the shop’s owner UID. The rules deny the price change unless the user is an admin or the shop owner.

@@ -1,64 +1,130 @@
 import {
+  addDoc,
   collection,
+  deleteDoc,
   doc,
   onSnapshot,
+  query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  where,
   writeBatch,
-} from 'firebase/firestore'
-import { db } from '../firebase.js'
+} from "firebase/firestore";
+import { db } from "../firebase.js";
 
-// Each subscription returns an unsubscribe function for useEffect cleanup.
+const list = (snapshot) =>
+  snapshot.docs.map((document) => ({
+    id: document.id,
+    ...document.data(),
+  }));
+
 export function subscribeToVendors(onData, onError) {
-  return onSnapshot(
-    collection(db, 'vendors'),
-    (snapshot) =>
-      onData(snapshot.docs.map((vendorDoc) => ({
-        id: vendorDoc.id,
-        ...vendorDoc.data(),
-      }))),
-    onError
-  )
+  const q = query(collection(db, "vendors"), where("approved", "==", true));
+
+  return onSnapshot(q, (snapshot) => onData(list(snapshot)), onError);
 }
 
 export function subscribeToVendor(vendorId, onData, onError) {
   return onSnapshot(
-    doc(db, 'vendors', vendorId),
+    doc(db, "vendors", vendorId),
     (snapshot) =>
       onData(
-        snapshot.exists()
-          ? { id: snapshot.id, ...snapshot.data() }
-          : null
+        snapshot.exists() ? { id: snapshot.id, ...snapshot.data() } : null,
       ),
-    onError
-  )
+    onError,
+  );
 }
 
-// TODO 1: listen to this vendor's menu subcollection.
 export function subscribeToMenu(vendorId, onData, onError) {
   return onSnapshot(
-    collection(db, 'vendors', vendorId, 'menu'),
+    collection(db, "vendors", vendorId, "menu"),
     (snapshot) =>
       onData(
         snapshot.docs.map((menuDoc) => ({
           id: menuDoc.id,
           vendorId,
           ...menuDoc.data(),
-        }))
+        })),
       ),
-    onError
-  )
+    onError,
+  );
 }
 
-// Seed the vendor documents and their menu subcollections in one batch.
+export function subscribeToMyVendor(uid, onData, onError) {
+  const q = query(collection(db, "vendors"), where("ownerUid", "==", uid));
+
+  return onSnapshot(
+    q,
+    (snapshot) => onData(list(snapshot)[0] ?? null),
+    onError,
+  );
+}
+
+export function subscribeToPendingVendors(onData, onError) {
+  const q = query(collection(db, "vendors"), where("approved", "==", false));
+
+  return onSnapshot(q, (snapshot) => onData(list(snapshot)), onError);
+}
+
+export function applyAsVendor(user, { name, location, openHours }) {
+  return addDoc(collection(db, "vendors"), {
+    name,
+    location,
+    openHours,
+    isOpen: false,
+    approved: false,
+    ownerUid: user.uid,
+    createdAt: serverTimestamp(),
+  });
+}
+
+export async function approveVendor(vendor) {
+  const batch = writeBatch(db);
+
+  batch.update(doc(db, "vendors", vendor.id), {
+    approved: true,
+  });
+  batch.update(doc(db, "users", vendor.ownerUid), {
+    role: "vendor",
+  });
+
+  await batch.commit();
+}
+
+export const setVendorOpen = (vendorId, isOpen) =>
+  updateDoc(doc(db, "vendors", vendorId), { isOpen });
+
+export async function addMenuItem(vendorId, item) {
+  const itemRef = doc(collection(db, "vendors", vendorId, "menu"));
+
+  await setDoc(itemRef, {
+    ...item,
+    photoUrl: item.photoUrl || null,
+    available: true,
+  });
+}
+
+export const setItemAvailable = (vendorId, itemId, available) =>
+  updateDoc(doc(db, "vendors", vendorId, "menu", itemId), { available });
+
+export const deleteMenuItem = (vendorId, itemId) =>
+  deleteDoc(doc(db, "vendors", vendorId, "menu", itemId));
+
 export async function seedDemoData(vendors) {
-  const batch = writeBatch(db)
+  const batch = writeBatch(db);
 
   for (const { menu, id, ...vendor } of vendors) {
-    batch.set(doc(db, 'vendors', id), vendor)
+    batch.set(doc(db, "vendors", id), {
+      ...vendor,
+      approved: true,
+      ownerUid: null,
+    });
 
     for (const { id: itemId, ...item } of menu) {
-      batch.set(doc(db, 'vendors', id, 'menu', itemId), item)
+      batch.set(doc(db, "vendors", id, "menu", itemId), item);
     }
   }
 
-  await batch.commit()
+  await batch.commit();
 }
