@@ -44,3 +44,17 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I asked for: Help connecting the vendor and order data to Firestore, displaying live order updates, and adding pickup-time changes and order cancellation
 - What I kept, changed or rejected, and why: I used the Firestore subscription and order-action examples, then matched the collection names and fields to my project, including studentUid, vendorName, and each item’s note.
 - One thing the AI got wrong and how I fixed it:The pickup-time update initially failed because updateDoc was missing from the Firestore imports. After adding it, Firestore rules also needed to allow the signed-in owner to update the pickup time or cancel an order while its status was Received.
+
+## Week 7
+
+- Tool(s):Gemini
+- What I asked for:Help with Week 7 role-based access, including the user roles, protected routes, vendor dashboard, and Firestore security rules.
+- What I kept, changed or rejected, and why:I used the guidance that matched the lab requirements and my existing Firebase data. I checked the routes and rules against my app so students, vendors, and admins had the right access.
+- One thing the AI got wrong and how I fixed it:The AI first suggested broad write access for signed-in users. I compared it with the Week 7 rules and restricted menu writes to the vendor owner or an admin.
+
+## Week 8
+
+- Tool(s):Gemini, React DevTools Profiler, Vitest, and Firebase CLI.
+- What I asked for:Help improving rendering, lazy-loading the dashboard and admin pages, setting up tests, and completing the Week 8 step for my order-notes feature.
+- What I kept, changed or rejected, and why:I used useCallback and useMemo, lazy-loaded the dashboard, admin, and seed pages, and added a pure function to trim order notes before saving them with order items. My tests passed, including cases for spaces-only and long notes.
+- One thing the AI got wrong and how I fixed it:Changing the checkout opening time from 07:00 to 09:00 would not fail the original tests because none checked a valid time before 09:00. I added an 08:00 test, confirmed it failed with the incorrect limit, then restored 07:00 and reran the passing tests.

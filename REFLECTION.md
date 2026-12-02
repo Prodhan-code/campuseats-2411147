@@ -53,3 +53,18 @@ Anyone can read menu items, but only an admin or the shop owner can write them. 
 ### 3. Why is hiding the vendor buttons in React not enough to stop a student changing a menu price? What actually stops it?
 
 Hiding a button only changes what the React page displays. A student could still try to send a Firestore request through the browser console or another client. Firestore Security Rules check the request on the database side, including the signed-in user’s UID and the shop’s owner UID. The rules deny the price change unless the user is an admin or the shop owner.
+
+
+# week 8 reflection
+
+### 1. My tests
+
+I wrote tests for checkout validation, MenuItemCard, ProtectedRoute, and my order-notes feature. The validation tests check valid and missing form data, plus pickup-time limits; they would catch incorrect validation rules. The MenuItemCard tests check the item name, formatted price, add callback, and sold-out button; they would catch display or interaction bugs. The ProtectedRoute tests check that guests cannot access protected pages and signed-in users can. My feature tests check that notes are trimmed, spaces-only notes become empty, and long notes are preserved.
+
+### 2. My deployment
+
+I used firebase login and firebase init hosting to connect the app to my Firebase project. I configured Hosting to use Vite’s dist folder, added the single-page-app rewrite for routes such as /orders, and included src/firestore.rules in firebase.json. I added a deploy script that runs npm run build followed by firebase deploy. The live URL listed in my README is https://campuseats-2411147.web.app. Firebase initially set the Hosting folder to public, so I changed it to dist, where Vite creates the production build.
+
+### 3. One decision I would change
+
+One decision I would change is keeping the cart and feature logic together for too long in CartProvider. As I added per-user notes and performance improvements, the provider became harder to understand and test. I would move pure logic into features.js earlier and have the React and Firebase code call those helpers. That would make each feature easier to test and reduce the chance of changing cart behavior when updating notes.
