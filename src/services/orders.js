@@ -1,3 +1,4 @@
+import { createOrderItem } from "../features.js";
 import {
   collection,
   deleteDoc,
@@ -42,13 +43,7 @@ export async function placeOrders(user, cart, details) {
       vendorId,
       vendorName,
       vendorOwnerUid: lines[0].item.vendorOwnerUid ?? null,
-      items: lines.map(({ item, qty, note }) => ({
-        itemId: item.id,
-        name: item.name,
-        price: item.price,
-        qty,
-        note: note ?? "",
-      })),
+      items: lines.map(createOrderItem),
       total: lines.reduce((sum, { item, qty }) => sum + item.price * qty, 0),
       status: "Received",
       createdAt: serverTimestamp(),
