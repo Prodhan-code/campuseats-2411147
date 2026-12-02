@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { Link, useParams } from "react-router";
 import { useVendor } from "../hooks/useVendor.js";
 import { useCart } from "../hooks/useCart.js";
@@ -8,6 +9,18 @@ function VendorPage() {
   const { id } = useParams();
   const { vendor, menu, loading, error } = useVendor(id);
   const { addToCart } = useCart();
+
+  const items = useMemo(
+    () =>
+      vendor
+        ? menu.map((item) => ({
+            ...item,
+            vendorName: vendor.name,
+            vendorOwnerUid: vendor.ownerUid ?? null,
+          }))
+        : [],
+    [menu, vendor],
+  );
 
   if (loading) return <Loading />;
 
@@ -24,13 +37,6 @@ function VendorPage() {
       </p>
     );
   }
-
-  // Each cart item needs vendor details so orders can be grouped by vendor.
-  const items = menu.map((item) => ({
-    ...item,
-    vendorName: vendor.name,
-    vendorOwnerUid: vendor.ownerUid ?? null,
-  }));
 
   return (
     <section>
