@@ -753,3 +753,159 @@ a.card {
     align-self: flex-end;
   }
 }
+/* Feature: Opening hours and sold out ·  */
+.dash-grid {
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+}
+
+.dash-grid > * {
+  min-width: 0;
+}
+
+.dash-grid > .card.cart-list {
+  padding: 0.5rem 1rem;
+}
+
+.dash-grid .cart-line {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0.75rem;
+}
+
+.install-btn {
+  color: #fff;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+/* Responsive layout refinements for desktop windows, installed app windows, and phones. */
+html,
+body,
+#root {
+  min-height: 100%;
+  width: 100%;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.footer {
+  margin-top: auto;
+}
+
+.container {
+  width: min(100%, 1120px);
+  max-width: 1120px;
+  margin-inline: auto;
+  padding: clamp(1rem, 3vw, 1.5rem);
+}
+
+.card,
+.cart-layout > *,
+.dash-grid > * {
+  min-width: 0;
+}
+
+.header {
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+}
+
+.nav {
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem 0.75rem;
+}
+
+.header-greeting {
+  overflow-wrap: anywhere;
+}
+
+.grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+
+.vendor-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+}
+
+.cart-layout,
+.dash-grid {
+  grid-template-columns: minmax(0, 2fr) minmax(min(100%, 280px), 1fr);
+}
+
+.cart-line > *,
+.vendor-order-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.vendor-order-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.form input,
+.form select,
+.form textarea {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 760px) {
+  .cart-layout,
+  .dash-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .header {
+    align-items: flex-start;
+  }
+
+  .nav {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 600px) {
+  .vendor-grid,
+  .grid,
+  .order-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .order-heading {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .order-heading > div:last-child {
+    width: 100%;
+  }
+
+  .vendor-order {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .vendor-order-actions {
+    justify-content: flex-start;
+  }
+
+  /* Preserve space for the menu name, availability and delete control. */
+  .dash-grid .cart-line {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 0.5rem;
+  }
+
+  .container {
+    padding: 1rem;
+  }
+}

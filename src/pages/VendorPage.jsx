@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import { Link, useParams } from "react-router";
 import { useVendor } from "../hooks/useVendor.js";
 import { useCart } from "../hooks/useCart.js";
@@ -9,18 +8,6 @@ function VendorPage() {
   const { id } = useParams();
   const { vendor, menu, loading, error } = useVendor(id);
   const { addToCart } = useCart();
-
-  const items = useMemo(
-    () =>
-      vendor
-        ? menu.map((item) => ({
-            ...item,
-            vendorName: vendor.name,
-            vendorOwnerUid: vendor.ownerUid ?? null,
-          }))
-        : [],
-    [menu, vendor],
-  );
 
   if (loading) return <Loading />;
 
@@ -38,18 +25,27 @@ function VendorPage() {
     );
   }
 
-  return (
-    <section>
-      <p>
-        <Link to="/">← All vendors</Link>
-      </p>
-      <h2 className="section-title">{vendor.name}</h2>
-      <p className="muted">
-        {vendor.location} · {vendor.openHours}
-      </p>
+  const items = menu.map((item) => ({
+    ...item,
+    vendorId: id,
+    vendorName: vendor.name,
+  }));
 
-      <MenuList items={items} onAdd={addToCart} />
-    </section>
+  return (
+    <main className="container">
+      <section>
+        <p>
+          <Link to="/">← All vendors</Link>
+        </p>
+
+        <h2 className="section-title">{vendor.name}</h2>
+        <p className="muted">
+          {vendor.location} · {vendor.openHours}
+        </p>
+
+        <MenuList items={items} onAdd={addToCart} />
+      </section>
+    </main>
   );
 }
 

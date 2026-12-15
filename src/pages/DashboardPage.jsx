@@ -5,32 +5,50 @@ import { subscribeToMyVendor, setVendorOpen } from "../services/vendors.js";
 import VendorOrders from "../components/VendorOrders.jsx";
 import MenuManager from "../components/MenuManager.jsx";
 import { Loading } from "../components/Status.jsx";
+
 function DashboardPage() {
   const { user } = useAuth();
   const { data: vendor, loading } = useSubscription(subscribeToMyVendor, [
     user?.uid,
   ]);
-  if (loading) return <Loading />;
-  if (!vendor)
+
+  if (loading) {
     return (
-      <p className="muted">
-        You do not own a shop yet. <Link to="/become-vendor">Apply</Link>.
-      </p>
+      <main className="container">
+        <Loading />
+      </main>
     );
+  }
+
+  if (!vendor) {
+    return (
+      <main className="container">
+        <p className="muted">
+          You do not own a shop yet. <Link to="/become-vendor">Apply</Link>.
+        </p>
+      </main>
+    );
+  }
+
   return (
-    <section>
-      <h2 className="section-title">{vendor.name} dashboard</h2>
-      <label>
-        <input
-          type="checkbox"
-          checked={vendor.isOpen}
-          onChange={(e) => setVendorOpen(vendor.id, e.target.checked)}
-        />{" "}
-        Open now
-      </label>
-      <VendorOrders ownerUid={user.uid} />
-      <MenuManager vendorId={vendor.id} />
-    </section>
+    <main className="container">
+      <section>
+        <h2 className="section-title">{vendor.name} dashboard</h2>
+
+        <label>
+          <input
+            type="checkbox"
+            checked={vendor.isOpen}
+            onChange={(event) => setVendorOpen(vendor.id, event.target.checked)}
+          />{" "}
+          Open now
+        </label>
+
+        <VendorOrders ownerUid={user.uid} />
+        <MenuManager vendorId={vendor.id} />
+      </section>
+    </main>
   );
 }
+
 export default DashboardPage;
