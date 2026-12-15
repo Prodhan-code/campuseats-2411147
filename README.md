@@ -23,3 +23,7 @@ If you are developing a production application, we recommend using TypeScript wi
 Vendors 3–4 from matric number 2410829; Vendor 5 from 2417377; Vendor 6 from 2414121.
 
 Firebase project ID: campuseats-2411147
+
+## Offline fallback page
+
+The service worker caches `/offline.html` during installation. For page requests it first tries the network, then returns the cached `index.html` app shell so the single-page app and React Router can load routes such as `/orders`. It shows the custom offline page only if both the network request and cached app shell fail. CampusEats rarely needs this page because its app shell is cached and can render the interface offline; current Firestore menus and orders still need an internet connection.

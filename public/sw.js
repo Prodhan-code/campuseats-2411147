@@ -1,9 +1,10 @@
 // Change this version whenever you update the service worker.
-const VERSION = "campuseats-v1";
+const VERSION = "campuseats-v2";
 
 const SHELL = [
   "/",
   "/index.html",
+  "/offline.html",
   "/manifest.webmanifest",
   "/favicon.svg",
   "/icons/pwa-192x192.png",
@@ -52,13 +53,29 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/__/")) return;
 
-  // Network-first for pages. Offline, serve the app shell so React Router
-  // can render routes such as /orders.
+  // Try the network first for pages. If offline, serve the cached app shell
+  // so React Router can render routes such as /orders. Use offline.html only
+  // if both the network and cached app shell are unavailable.
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request).catch(() =>
-        caches.match("/index.html", { ignoreVary: true }),
-      ),
+      fetch(request).catch(async () => {
+        const shell = await caches.match("/index.html", {
+          ignoreVary: true,
+        });
+
+        if (shell) return shell;
+
+        const offlinePage = await caches.match("/offline.html", {
+          ignoreVary: true,
+        });
+
+        if (offlinePage) return offlinePage;
+
+        return new Response("CampusEats is offline.", {
+          status: 503,
+          headers: { "Content-Type": "text/plain; charset=utf-8" },
+        });
+      }),
     );
     return;
   }
@@ -73,6 +90,7 @@ self.addEventListener("fetch", (event) => {
           const copy = response.clone();
           caches.open(VERSION).then((cache) => cache.put(request, copy));
         }
+
         return response;
       });
     }),

@@ -58,3 +58,9 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I asked for:Help improving rendering, lazy-loading the dashboard and admin pages, setting up tests, and completing the Week 8 step for my order-notes feature.
 - What I kept, changed or rejected, and why:I used useCallback and useMemo, lazy-loaded the dashboard, admin, and seed pages, and added a pure function to trim order notes before saving them with order items. My tests passed, including cases for spaces-only and long notes.
 - One thing the AI got wrong and how I fixed it:Changing the checkout opening time from 07:00 to 09:00 would not fail the original tests because none checked a valid time before 09:00. I added an 08:00 test, confirmed it failed with the incorrect limit, then restored 07:00 and reran the passing tests.
+
+## Week 9
+- Tool(s): Gemini
+- What I asked for: I asked Gemini to help me add an offline page to CampusEats and update my service worker so it could cache the page.
+- What I kept, changed or rejected, and why: I kept the offline fallback because it gives users a clear message when the app shell cannot load. The service worker tries the network first, then the cached app shell, and finally offline.html. Since CampusEats is a single-page app, the cached shell can usually open the app and let React Router display pages such as the vendor list or orders page, so users will rarely see the separate offline page. Firestore menus and orders still need an internet connection.
+- One thing the AI got wrong and how I fixed it: Gemini’s code needed to fit the service worker I already had, including its cache setup. I checked the suggested changes against my existing code and updated the cache version so the browser could install the new worker and store offline.html.
